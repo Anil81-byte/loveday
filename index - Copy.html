@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siri - Personal AI Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231e3a8a'/%3E%3Cpath d='M50 30 L70 50 L50 70 L30 50 Z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+    <div class="workspace" id="workspace">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <a class="wordmark" href="#" aria-label="Siri home"><span class="brand-mark">s</span><span>Siri</span></a>
+                <button class="icon-button mobile-close" id="close-sidebar" aria-label="Close history">×</button>
+            </div>
+            <button class="new-chat-button" id="new-chat"><span aria-hidden="true">＋</span> New chat <kbd>Ctrl K</kbd></button>
+            <label class="history-search"><span aria-hidden="true">⌕</span><input id="history-search" type="search" placeholder="Search conversations" autocomplete="off"></label>
+            <div class="history-heading">Your conversations</div>
+            <nav class="conversation-list" id="conversation-list" aria-label="Conversation history"></nav>
+            <div class="sidebar-bottom">
+                <div class="local-note"><span class="local-dot"></span><span>Saved on this device</span></div>
+                <button class="profile-button" id="clear-history"><span class="profile-avatar">G</span><span><strong>Guest workspace</strong><small>Local demo</small></span><span class="profile-menu" aria-hidden="true">···</span></button>
+            </div>
+        </aside>
+        <main class="main-panel">
+            <header class="topbar">
+                <div class="topbar-left"><button class="icon-button menu-button" id="open-sidebar" aria-label="Open history">☰</button><span class="mobile-wordmark"><span class="brand-mark">s</span> Siri</span><span class="model-label">Personal assistant <span class="model-caret">⌄</span></span></div>
+                <div class="topbar-actions"><span class="mode-badge"><span class="mode-dot"></span> Local demo</span><button class="icon-button" id="voice-output" title="Toggle spoken replies" aria-label="Toggle spoken replies" aria-pressed="false">◖</button><button class="icon-button" id="export-chat" title="Export this conversation" aria-label="Export this conversation">↥</button><button class="icon-button" id="delete-chat" title="Delete this conversation" aria-label="Delete this conversation">⌫</button></div>
+            </header>
+            <section class="conversation" id="conversation" aria-live="polite">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-mark">s</div>
+                    <p class="eyebrow">A little room to think</p>
+                    <h1>What’s on your mind?</h1>
+                    <p class="welcome-copy">Ask a question, work through an idea, or start with a prompt.</p>
+                    <div class="prompt-grid">
+                        <button class="prompt-card" data-prompt="Help me plan a focused, realistic week."><span class="prompt-icon mint">◷</span><span><strong>Plan my week</strong><small>Make a thoughtful schedule</small></span><span class="prompt-arrow">↗</span></button>
+                        <button class="prompt-card" data-prompt="Explain a difficult concept in simple terms."><span class="prompt-icon coral">◇</span><span><strong>Explain something</strong><small>Make a tricky idea clearer</small></span><span class="prompt-arrow">↗</span></button>
+                        <button class="prompt-card" data-prompt="Help me draft a clear, friendly email."><span class="prompt-icon blue">✎</span><span><strong>Draft a message</strong><small>Get the first words down</small></span><span class="prompt-arrow">↗</span></button>
+                        <button class="prompt-card" data-prompt="Give me a few creative ideas for a project."><span class="prompt-icon yellow">✳</span><span><strong>Find inspiration</strong><small>Explore a few fresh angles</small></span><span class="prompt-arrow">↗</span></button>
+                    </div>
+                </div>
+                <div class="message-list" id="message-list"></div>
+            </section>
+            <footer class="composer-area">
+                <form class="composer" id="chat-form">
+                    <textarea id="user-input" rows="1" placeholder="Message Siri" aria-label="Message Siri" maxlength="6000"></textarea>
+                    <div class="composer-tools"><div class="composer-left"><button class="tool-button" id="voice-input" type="button" title="Dictate a message" aria-label="Dictate a message">♩</button><span class="tool-caption" id="voice-status">Voice input</span><button class="tool-button search-button" id="web-search" type="button" title="Search the web for your message" aria-label="Search the web">⌕</button><span class="tool-caption search-caption">Web search</span></div><button class="send-button" id="send-btn" type="submit" aria-label="Send message" disabled><span aria-hidden="true">↑</span></button></div>
+                </form>
+                <p class="disclaimer">Siri is a local demo, not a connected AI service. Conversations stay in this browser.</p>
+            </footer>
+        </main>
+    </div>
+    <div class="sidebar-scrim" id="sidebar-scrim"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <template id="legacy-demo-markup">
+    <!-- Auth Overlay -->
+    <div id="auth-overlay" class="auth-overlay">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <h2>Welcome to Siri</h2>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="demo">Demo Login</button>
+                <button class="auth-tab" data-tab="register">Register</button>
+            </div>
+
+            <form id="auth-form">
+                <div class="form-group">
+                    <input type="text" id="auth-name" placeholder="Your Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="auth-email" placeholder="Email (optional)" />
+                </div>
+
+                <!-- Register-specific fields -->
+                <div id="register-fields" class="form-group" style="display:none;">
+                    <input type="email" id="auth-password" placeholder="Create Password" required>
+                </div>
+            </form>
+
+            <div class="auth-actions">
+                <button type="submit" class="btn-primary">Continue to Siri</button>
+            </div>
+
+            <div class="auth-footer">
+                <span>By continuing, you agree to our terms</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (hidden until auth) -->
+    <div class="app-container" id="app" style="display:none;">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon" id="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-svg">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div class="brand">
+                        <span class="brand-name">SIRI</span>
+                        <span class="brand-sub">Personal Assistant</span>
+                    </div>
+                </div>
+                
+                <div class="header-controls">
+                    <select id="language-select" class="language-select" title="Select language">
+                        <option value="en-US">English (US)</option>
+                        <option value="en-GB">English (UK)</option>
+                        <option value="es-ES">Español</option>
+                        <option value="fr-FR">Français</option>
+                        <option value="de-DE">Deutsch</option>
+                        <option value="it-IT">Italiano</option>
+                        <option value="pt-PT">Português</option>
+                        <option value="nl-NL">Nederlands</option>
+                        <option value="ja-JP">日本語</option>
+                        <option value="ko-KR">한국어</option>
+                        <option value="zh-CN">中文 (简体)</option>
+                        <option value="zh-TW">中文 (繁體)</option>
+                        <option value="hi-IN">हिन्दी</option>
+                        <option value="ar-SA">العربية</option>
+                        <option value="ru-RU">Русский</option>
+                        <option value="tr-TR">Türkçe</option>
+                        <option value="vi-VN">Tiếng Việt</option>
+                        <option value="th-TH">ภาษาไทย</option>
+                        <option value="id-ID">Bahasa Indonesia</option>
+                        <option value="ms-MY">Bahasa Melayu</option>
+                        <option value="auto">Auto-detect</option>
+                    </select>
+                    
+                    <div class="status-indicator" id="status-indicator">
+                        <span class="status-dot" id="status-dot"></span>
+                        <span class="status-text" id="status-text">Ready</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Visualizer / Waveform Area -->
+        <div class="visualizer-container">
+            <div class="sphere" id="sphere">
+                <div class="sphere-core" id="sphere-core"></div>
+                <div class="wave-rings">
+                    <div class="wave-ring" id="ring-1"></div>
+                    <div class="wave-ring" id="ring-2"></div>
+                    <div class="wave-ring" id="ring-3"></div>
+                </div>
+                <div class="visualizer-bars" id="visualizer-bars"></div>
+            </div>
+        </div>
+
+        <!-- Chat / Transcript Area -->
+        <main class="chat-area" id="chat-area">
+            <div class="chat-messages" id="chat-messages">
+                <!-- Messages loaded dynamically -->
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="input-wrapper">
+                    <input type="text" id="user-input" placeholder="Type a message..." autocomplete="off" spellcheck="false" autocapitalize="off">
+                    <button id="send-btn" class="send-btn" title="Send" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+                <button id="mic-btn" class="mic-btn" title="Hold to speak">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" id="mic-icon">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                    <span class="mic-hint" id="mic-hint">Hold to speak</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <h3 class="section-title">Quick Commands</h3>
+            <div class="actions-grid" id="actions-grid"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <span>Siri Personal Assistant</span>
+                <span id="user-display">Guest</span>
+                <span id="app-version"></span>
+                <button id="btn-signout" class="signout-btn" style="margin-left:12px;">Sign Out</button>
+            </div>
+        </footer>
+    </div>
+
+    </template>
+    <script src="chat-app.js"></script>
+</body>
+</html>
